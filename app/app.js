@@ -14,6 +14,7 @@ const els = {
   chips: document.getElementById('chips'),
   grid: document.getElementById('grid'),
   empty: document.getElementById('empty'),
+  reset: document.getElementById('reset-filters'),
   detail: document.getElementById('detail'),
   count: document.getElementById('count-line'),
 };
@@ -71,12 +72,16 @@ function visibleDeals() {
     if (q && !(d.product + ' ' + d.store + ' ' + d.category).toLowerCase().includes(q)) return false;
     return true;
   });
+  // Every comparator ends with a product-name tiebreak so equal deals keep
+  // one deterministic order instead of depending on the engine's sort.
+  const byName = (a, b) => a.product.localeCompare(b.product);
   const by = {
-    verdict: (a, b) => verdictOf(a).rank - verdictOf(b).rank || percentOff(b) - percentOff(a),
-    percent: (a, b) => percentOff(b) - percentOff(a),
-    saved: (a, b) => saved(b) - saved(a),
-    'price-low': (a, b) => a.sale - b.sale,
-    'price-high': (a, b) => b.sale - a.sale,
+    verdict: (a, b) =>
+      verdictOf(a).rank - verdictOf(b).rank || percentOff(b) - percentOff(a) || byName(a, b),
+    percent: (a, b) => percentOff(b) - percentOff(a) || byName(a, b),
+    saved: (a, b) => saved(b) - saved(a) || byName(a, b),
+    'price-low': (a, b) => a.sale - b.sale || byName(a, b),
+    'price-high': (a, b) => b.sale - a.sale || byName(a, b),
   };
   return list.sort(by[state.sort] || by.verdict);
 }
@@ -130,7 +135,7 @@ function renderDetail(id) {
       <span class="store">${esc(d.store)}</span>
       <span class="off">${percentOff(d)}% off</span>
     </div>
-    <h2>${esc(d.product)}</h2>
+    <h2 tabindex="-1">${esc(d.product)}</h2>
     <div class="prices">
       <span class="sale">${money(d.sale)}</span>
       <span class="usual">${money(d.usual)}</span>
@@ -153,17 +158,37 @@ function renderDetail(id) {
     </div>
   </article>`;
   window.scrollTo(0, 0);
+  // Keep the tab title and keyboard/screen-reader focus in step with the
+  // view: a hash change alone leaves focus on a link that may have just been
+  // replaced, and the title would still describe the grid.
+  document.title = `${d.product} - Honest Friday`;
+  const heading = els.detail.querySelector('h2');
+  if (heading) heading.focus({ preventScroll: true });
 }
 
 function renderHome() {
   els.detail.hidden = true;
   els.grid.hidden = false;
+  document.title = 'Honest Friday - Black Friday deals, checked by hand';
   renderGrid();
 }
 
 function route() {
   const m = location.hash.match(/^#\/deal\/(.+)$/);
-  if (m) renderDetail(decodeURIComponent(m[1]));
+  if (!m) {
+    renderHome();
+    return;
+  }
+  // A hand-typed or mangled hash can hold a stray % that makes
+  // decodeURIComponent throw; treat anything undecodable as "no such deal"
+  // and land on the grid instead of dying with a blank page.
+  let id = null;
+  try {
+    id = decodeURIComponent(m[1]);
+  } catch {
+    id = null;
+  }
+  if (id) renderDetail(id);
   else renderHome();
 }
 
@@ -172,6 +197,23 @@ function render() {
   else renderGrid();
 }
 
+// The empty state offers one-click recovery: clear every filter back to
+// the defaults and sync the controls so what you see matches the state.
+function resetFilters() {
+  state.q = '';
+  state.category = 'All';
+  state.store = 'All stores';
+  state.discount = 'any';
+  state.sort = 'verdict';
+  els.q.value = '';
+  els.sort.value = 'verdict';
+  buildControls();
+  els.store.value = 'All stores';
+  els.discount.value = 'any';
+  render();
+}
+
+els.reset.addEventListener('click', resetFilters);
 els.q.addEventListener('input', () => { state.q = els.q.value; render(); });
 els.store.addEventListener('change', () => { state.store = els.store.value; render(); });
 els.discount.addEventListener('change', () => { state.discount = els.discount.value; render(); });

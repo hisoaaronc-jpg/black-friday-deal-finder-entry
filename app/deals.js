@@ -132,12 +132,12 @@ export const DEALS = [
     category: 'Audio',
     sale: 99.0,
     usual: 299.0,
-    url: 'https://www.walmart.com/search?q=Beats+Studio+Pro',
-    checked: '27 Nov 2026',
-    source: 'Benzinga via TradingView; The Shortcut, Walmart list',
+    url: 'https://www.walmart.com/ip/20630967817',
+    checked: '28 Nov 2026',
+    source: 'Walmart product page (sold by Walmart.com); Benzinga via TradingView; The Shortcut, Walmart list',
     verdict: 'strong',
     verdictNote:
-      '67% off the $299 usual price, reported at Walmart by two independent roundups. The link opens Walmart\'s search for the exact product.',
+      '67% off the $299 usual price. First listed from two independent roundups; the link now goes straight to Walmart\'s product page, where the $99 Black Friday price was re-read on 28 Nov - Matte White was already out of stock there, White & Black still in.',
   },
   {
     id: 'iphone-air-bestbuy',

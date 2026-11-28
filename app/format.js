@@ -5,9 +5,11 @@ export function money(n) {
   return '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
 
-// Whole dollars saved, rounded the way a shopper reads it.
+// Dollars saved, snapped to whole cents: 2499.99 - 799.99 in binary
+// floating point is 1700.0000000000002, and while money() would hide that,
+// the "biggest $ saved" sort compares these raw values.
 export function saved(deal) {
-  return deal.usual - deal.sale;
+  return Math.round((deal.usual - deal.sale) * 100) / 100;
 }
 
 // Percentage off, rounded to a whole number.

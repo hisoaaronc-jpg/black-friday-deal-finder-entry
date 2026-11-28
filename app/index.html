@@ -58,8 +58,13 @@
 
   <nav class="chips" id="chips" aria-label="Filter by category"></nav>
 
-  <section id="grid" class="grid" aria-live="polite"></section>
-  <p id="empty" class="empty" hidden>No deals match that. Loosen a filter - the full list is worth a look.</p>
+  <!-- No aria-live here: the grid's innerHTML is rebuilt on every keystroke,
+       and the count line above (role="status") already announces how many
+       deals are showing. -->
+  <section id="grid" class="grid"></section>
+  <p id="empty" class="empty" hidden>No deals match that. Loosen a filter - the full list is worth a look.
+    <button type="button" class="btn btn-detail" id="reset-filters">Reset all filters</button>
+  </p>
 
   <section id="detail" hidden></section>
 
